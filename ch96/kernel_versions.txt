@@ -1,3 +1,4 @@
 # version del linux.img oficial (AAMMDD)  commit de MiSTer-devel/Linux-Kernel_MiSTer con el que se compiló
 # Se comprueba al compilar: versión de los módulos del linux.img y DTB de la DE10 idéntico al oficial.
 260912 912aa5608a4f7be881a068c36148ca1e5abb8d20
+261203 4b7c297c2b24c9e1a09fa221277c088f069e176f

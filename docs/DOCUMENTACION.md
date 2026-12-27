@@ -251,6 +251,8 @@ oficial = games/AO486/*   ; opcional: ficheros de apoyo copiados de la distribuc
 - **Consolas**: hay que poner `folder = _Console`; sin `folder`, el core va a `_Computer`.
 - `oficial`: la carpeta de `games/` es la del nombre interno del core (el primero de `CONF_STR`), que
   no siempre es el de la sección: `games/ATARI800/*` para Atari800, `games/Spectrum/*` para ZX-Spectrum.
+  Se conserva la marca `overwrite: false` de la oficial: si ya hay una ROM distinta en la SD (la de
+  cada uno), el Downloader no la pisa y la lista en «Following new versions were not installed».
 - Avisos: `build_db.py` acaba con una línea `AVISO:` por cada problema (core sin `.rbf`, ruta que no
   está en la distribución oficial o clave mal escrita, como `official` por `oficial`). No detienen la
   generación, así que conviene mirarlos en el log del workflow al añadir un core.
@@ -337,6 +339,7 @@ Cores actuales:
 | MSX | `teiram/MSX_MiSTer_ch96`; no arranca sin un ROM PACK (`.msx`) en `games/MSX/`, que se genera con el UpdateAll de su repositorio y lo pone cada uno |
 | Atari800 | `teiram/Atari800_MiSTer_ch96`; ficheros de apoyo en `games/ATARI800/` |
 | AtariST | `teiram/AtariST_MiSTer_ch96`; el TOS lo pone cada uno (`games/AtariST/TOS.IMG`) |
+| Minimig | `teiram/Minimig-AGA_MiSTer_ch96`; el Kickstart lo pone cada uno (`games/Amiga/KICK.ROM`, `a1200.rom`...) |
 | ZX-Spectrum | `teiram/ZX-Spectrum_MiSTer_ch96`; ficheros de apoyo en `games/Spectrum/` |
 | Svi328 | `teiram/SVI328_MiSTer_ch96` |
 | SNES | `teiram/SNES_MiSTer_ch96`, `folder = _Console` |
@@ -346,6 +349,17 @@ Cores actuales:
 | TS2068 | `shaeon/TS2068_MiSTer_ch96` |
 | PCAT-286 | `Maverick-Shark/pcat-286_mister`, rama `ch96` |
 | C16 | `Chameleon96-devel/C16_MiSTer_ch96`, rama `ch96` |
+| C65 | `Chameleon96-devel/C65_MiSTer_ch96`, rama `ch96`; la ROM la pone cada uno (`games/C65/boot.rom`) |
+| VIC20 | `Chameleon96-devel/VIC20_MiSTer_ch96`, rama `ch96` |
+| C128 | `Maverick-Shark/C128_MiSTer`, rama `ch96`; ROMs y discos vacíos de la oficial en `games/C128/` |
+| X16 | `Maverick-Shark/X16_Mister`, rama `ch96`; la ROM la pone cada uno (`games/X16/boot1.rom`) |
+| Apple-II | `Maverick-Shark/Apple-II_MiSTer`, rama `ch96`; ROMs integradas |
+| Apple-Lisa | `Maverick-Shark/Apple-Lisa_MiSTer`, rama `ch96`; ROMs integradas |
+| MacPlus | `Maverick-Shark/MacPlus_MiSTer`, rama `ch96`; ROMs de la oficial en `games/MACPLUS/` |
+| MacSE30 | `Maverick-Shark/MacSE30_MiSTer`, rama `ch96`; las ROMs las pone cada uno (`games/MACSE30/boot0.rom`, `boot1.rom` y `boot2.rom`) |
+| MacLC | `Maverick-Shark/MacLC_MiSTer`, rama `ch96`; la ROM la pone cada uno (`games/MacLC/boot0.rom`) |
+| MacIIci | `Maverick-Shark/MacIIci_MiSTer`, rama `ch96`; las ROMs las pone cada uno (`games/MACIICI/boot0.rom` y `boot2.rom`) |
+| MacQuadra800 | `Maverick-Shark/MacQuadra800_MiSTer`, rama `ch96`; la ROM la pone cada uno (`games/MacQuadra800/boot.rom`). Usa los 256 MB altos de la DDR: necesita el DTB de esta distribución, que los reserva |
 | PCXT | `aitorgomez-net/PCXT_ch96`; BIOS libres de `SW/ROMs/` en `games/PCXT/` y `boot0.rom` (Micro8088 con XTIDE) para que arranque sin elegir BIOS |
 | IMSAI8080 | `shaeon/IMSAI8080_MiSTer`, rama `ch96` |
 | Osborne | `shaeon/Osborne_MiSTer_ch96` |

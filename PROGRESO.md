@@ -163,3 +163,11 @@ usb1 host con `disable-over-current`, puentes FPGA, `flags-sram` en OCRAM, i2c2 
 - [Atari800] y [ZX-Spectrum]: "oficial" apuntaba a carpetas que no existen; son games/ATARI800/* y
   games/Spectrum/* (nombre interno del core). Con el arreglo, 104 ficheros y ningún AVISO.
 - Documentación: C64, MSX, Atari800, ZX-Spectrum, Svi328 y SNES en la tabla de cores; consolas y avisos.
+
+## ROMs propias, 11 cores nuevos y PSRAM (27/12/2026)
+- build_db.py perdía el "overwrite": false de la base de datos oficial y el Downloader pisaba las ROMs que
+  hubiera puesto cada uno (boot.rom del Spectrum y del Amstrad, boot0/1 del Atari800, boot1 del SNES). Ahora
+  se conserva. Probado con el Downloader 2.4 en modo PC: respeta una boot.rom propia.
+- Pull #2: C65, VIC20, C128, X16, Apple-II, Apple-Lisa, MacPlus, MacSE30, MacLC, MacIIci y MacQuadra800.
+- Pull #3: comentarios en sources.ini con el uso de la PSRAM de cada core.
+- [ ] Probar en la placa los cores del pull #2 (según sus CH96.md, varios solo están simulados).

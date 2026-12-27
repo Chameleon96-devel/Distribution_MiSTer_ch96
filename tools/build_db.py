@@ -237,6 +237,10 @@ def copy_official(patterns, files, folders):
             desc = official['files'][path]
             files[path] = {'hash': desc['hash'], 'size': desc['size'],
                            'url': desc.get('url') or base + urllib.parse.quote(path)}
+            # ROMs que el usuario puede haber cambiado por la suya: el
+            # Downloader no las pisa si la entrada lleva "overwrite": false.
+            if 'overwrite' in desc:
+                files[path]['overwrite'] = desc['overwrite']
             add_tags(files[path], official_tags(path))
             parts = path.split('/')[:-1]
             for i in range(1, len(parts) + 1):

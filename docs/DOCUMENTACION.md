@@ -249,6 +249,12 @@ oficial = games/AO486/*   ; opcional: ficheros de apoyo copiados de la distribuc
   nueva el Downloader borra la anterior (y en las SD con los nombres sin `_ch96` de antes del
   25/11/2026, los cambia solo en el siguiente `update`).
 - **Consolas**: hay que poner `folder = _Console`; sin `folder`, el core va a `_Computer`.
+- **Cores en desarrollo**: con `folder = _Unstable` salen en una carpeta aparte del menú, `Unstable`
+  (el mismo nombre que usan en MiSTer las compilaciones de prueba). Al ponerlo o quitarlo, el
+  Downloader mueve el core en el siguiente `update`; sus ficheros de `games/`, `saves/` y `config/` no
+  cambian de sitio. Cuando el core ya funciona, se quita la línea (o se pone `_Console` si es una
+  consola). Para no instalarlos: `filter = !unstable` en `downloader.ini`. No vale para arcades: los
+  `.mra` buscan el `.rbf` en `_Arcade/cores/`.
 - `oficial`: la carpeta de `games/` es la del nombre interno del core (el primero de `CONF_STR`), que
   no siempre es el de la sección: `games/ATARI800/*` para Atari800, `games/Spectrum/*` para ZX-Spectrum.
   Se conserva la marca `overwrite: false` de la oficial: si ya hay una ROM distinta en la SD (la de
@@ -282,8 +288,8 @@ datos, pero llamando al Downloader oficial (`Scripts/update.sh`):
 | `bios_db` | `ajgowans/BiosDB_MiSTer` |
 | `arcade_roms_db` | `zakk4223/ArcadeROMsDB_MiSTer` |
 
-1. Mira los `.rbf` de `_Computer`, `_Console`, `_Other`, `_Utility` y `_Arcade/cores` y saca el
-   nombre de cada core sin fecha ni `_ch96`, normalizado como las etiquetas del Downloader.
+1. Mira los `.rbf` de `_Computer`, `_Console`, `_Other`, `_Utility`, `_Unstable` y `_Arcade/cores` y saca
+   el nombre de cada core sin fecha ni `_ch96`, normalizado como las etiquetas del Downloader.
 2. Escribe `Scripts/.config/update_extras/downloader.ini` con esas dos bases de datos y un
    `filter =` en cada una (`<core>` en `bios_db`, `arcade<core>` en `arcade_roms_db`), y lanza el
    Downloader con `DOWNLOADER_INI_PATH` apuntando ahí, `ALLOW_REBOOT=0` y `UPDATE_LINUX=false`.
@@ -321,6 +327,7 @@ filter = computer !ao486
 | `essential` | `MiSTer`, `menu.rbf`, `update.sh` (se instalan siempre) |
 | `cores` | todos los `.rbf` |
 | `computer` (`computercores`), `arcade` (`arcadecores`)... | por carpeta |
+| `unstable` | cores en desarrollo (`_Unstable/`); `!unstable` los quita |
 | nombre del core: `ao486`, `amstradpcw`, `osborne`, `arcadegalaga`... | el core y sus ficheros |
 | `mra`, `arcaderbfsonly` | los `.mra` y los `.rbf` de los arcades |
 | `scripts` y el nombre del script (`wifi`, `soundfontinstall`...) | `Scripts/` |

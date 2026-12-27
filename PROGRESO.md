@@ -171,3 +171,6 @@ usb1 host con `disable-over-current`, puentes FPGA, `flags-sram` en OCRAM, i2c2 
 - Pull #2: C65, VIC20, C128, X16, Apple-II, Apple-Lisa, MacPlus, MacSE30, MacLC, MacIIci y MacQuadra800.
 - Pull #3: comentarios en sources.ini con el uso de la PSRAM de cada core.
 - [ ] Probar en la placa los cores del pull #2 (según sus CH96.md, varios solo están simulados).
+- Carpeta _Unstable para los cores en desarrollo: folder = _Unstable, etiqueta "unstable" (filter = !unstable) y
+  update_extras.sh la tiene en cuenta. Probado con el Downloader 2.4 en modo PC.
+- [ ] Decidir qué cores van a _Unstable (de momento, ninguno).

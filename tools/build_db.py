@@ -149,6 +149,7 @@ CATEGORY_TAGS = {
     '_Console': ['consolecores'],
     '_Other': ['othercores'],
     '_Utility': ['utility'],
+    '_Unstable': ['unstable'],  # cores en desarrollo (no está en la oficial)
     '_Arcade': ['arcadecores'],
     '_Arcade/cores': ['arcadecores'],
 }

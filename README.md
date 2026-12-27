@@ -84,6 +84,10 @@ repo    = teiram/Arcade-Galaga_MiSTer_ch96
 **Consolas**: hay que añadir `folder = _Console`; si no, el core va a
 `_Computer`.
 
+**Cores en desarrollo**: con `folder = _Unstable` van a una carpeta aparte del
+menú hasta que sean operativos. Quien no los quiera, `filter = !unstable` en su
+`downloader.ini`.
+
 En `oficial`, la carpeta es la de `games/` en MiSTer, que no siempre se llama
 como la sección (`games/Spectrum/*` para ZX-Spectrum). Si algo está mal escrito,
 `build_db.py` lo dice con un `AVISO:` en el log del workflow.

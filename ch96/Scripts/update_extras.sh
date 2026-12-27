@@ -9,7 +9,8 @@
 #   bios_db        https://github.com/ajgowans/BiosDB_MiSTer
 #   arcade_roms_db https://github.com/zakk4223/ArcadeROMsDB_MiSTer
 #
-# 1. Mira los .rbf de _Computer/_Console/_Other/_Utility y _Arcade/cores.
+# 1. Mira los .rbf de _Computer/_Console/_Other/_Utility/_Unstable y
+#    _Arcade/cores.
 # 2. Saca el nombre de cada core (sin fecha), normalizado como los tags del
 #    Downloader (minúsculas, sin guiones ni barras bajas).
 # 3. Escribe un ini propio con un "filter =" por base de datos y lanza el
@@ -59,7 +60,7 @@ aliases() {
 
 bios_terms="" arcade_terms=""
 
-for dir in _Computer _Console _Other _Utility; do
+for dir in _Computer _Console _Other _Utility _Unstable; do
     [ -d "$BASE/$dir" ] || continue
     while IFS= read -r -d '' rbf; do
         c=$(core_name "$rbf"); [ -n "$c" ] || continue

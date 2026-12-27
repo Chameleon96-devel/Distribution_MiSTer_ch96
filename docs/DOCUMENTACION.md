@@ -336,6 +336,7 @@ Cores actuales:
 | ao486, Amstrad, Amstrad-PCW, BBCMicro, C64, MicroBee, PET2001, SharpMZ | `teiram/<core>_MiSTer_ch96` |
 | MSX | `teiram/MSX_MiSTer_ch96`; no arranca sin un ROM PACK (`.msx`) en `games/MSX/`, que se genera con el UpdateAll de su repositorio y lo pone cada uno |
 | Atari800 | `teiram/Atari800_MiSTer_ch96`; ficheros de apoyo en `games/ATARI800/` |
+| AtariST | `teiram/AtariST_MiSTer_ch96`; el TOS lo pone cada uno (`games/AtariST/TOS.IMG`) |
 | ZX-Spectrum | `teiram/ZX-Spectrum_MiSTer_ch96`; ficheros de apoyo en `games/Spectrum/` |
 | Svi328 | `teiram/SVI328_MiSTer_ch96` |
 | SNES | `teiram/SNES_MiSTer_ch96`, `folder = _Console` |

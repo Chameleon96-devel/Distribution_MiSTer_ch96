@@ -109,6 +109,11 @@ que se publiquen al momento, el repositorio del core puede lanzar
 y con eso el instalador `mrfusion_ch96_AAAAMMDD.img.zip`. Todo se publica en
 la release.
 
+Por defecto el Downloader solo recibe el `MiSTer` nuevo: `linux.json` no cambia
+y la release se marca como preliminar. Para ofrecer también el kernel, el U-Boot
+y el `linux.img`, pruébalos antes en una placa y marca `publicar_linux` al lanzar
+el workflow.
+
 El script se para si el kernel no encaja con el `linux.img`: comprueba que la
 versión coincide con la de sus módulos y que el DTB de la DE10 compilado es
 idéntico byte a byte al del release oficial.

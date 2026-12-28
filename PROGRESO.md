@@ -174,3 +174,11 @@ usb1 host con `disable-over-current`, puentes FPGA, `flags-sram` en OCRAM, i2c2 
 - Carpeta _Unstable para los cores en desarrollo: folder = _Unstable, etiqueta "unstable" (filter = !unstable) y
   update_extras.sh la tiene en cuenta. Probado con el Downloader 2.4 en modo PC.
 - [ ] Decidir qué cores van a _Unstable (de momento, ninguno).
+
+## update.sh borrado de las SD (28/12/2026)
+- La ejecución de las 13:42 UTC no pudo descargar la base de datos oficial al copiar [oficial], solo avisó y
+  publicó db.json.zip sin 7 scripts (update.sh, wifi.sh, samba_on.sh, timezone.sh, ini_settings.sh y los dos
+  fast_USB_polling). El Downloader los borró de las SD que actualizaron con ella.
+- build_db.py reintenta las descargas y, si algo falla o falta update.sh, MiSTer o menu.rbf, no publica.
+- Quien se haya quedado sin update.sh: copiarlo a mano a Scripts/ y ejecutarlo; repone los demás.
+- [NeXT] de Maverick (pull #4) en _Unstable; "oficial = games/NeXT/*" no existe en la oficial (solo avisa).

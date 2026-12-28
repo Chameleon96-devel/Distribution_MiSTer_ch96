@@ -262,6 +262,10 @@ oficial = games/AO486/*   ; opcional: ficheros de apoyo copiados de la distribuc
 - Avisos: `build_db.py` acaba con una línea `AVISO:` por cada problema (core sin `.rbf`, ruta que no
   está en la distribución oficial o clave mal escrita, como `official` por `oficial`). No detienen la
   generación, así que conviene mirarlos en el log del workflow al añadir un core.
+- Errores: si falla una descarga (se reintenta 3 veces) o falta `update.sh`, `MiSTer` o `menu.rbf`, sale
+  `ERROR:`, el workflow acaba en rojo y **no se publica nada**: se queda la base de datos anterior. El
+  Downloader borra de la SD lo que desaparece de la base de datos, así que nunca hay que publicarla a
+  medias. Si un repositorio ya no existe, hay que quitar su sección de `sources.ini`.
 - Las URL quedan fijadas al commit (`raw.githubusercontent.com/<repo>/<sha>/releases/...`).
 - **Arcades**: si la sección empieza por `Arcade-`, el `.rbf` va a `_Arcade/cores/` **sin el
   `Arcade-`** (`Galaga_20261120_ch96.rbf`: `<rbf>galaga</rbf>` en los `.mra` busca `galaga_*.rbf`, `mra_loader.cpp`), y

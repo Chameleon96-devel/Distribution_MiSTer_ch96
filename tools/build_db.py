@@ -53,8 +53,36 @@ OFFICIAL_DB_URL = 'https://raw.githubusercontent.com/MiSTer-devel/Distribution_M
 DATE_RE = re.compile(r'_(\d{8})(_ch96)?\.rbf$', re.IGNORECASE)
 
 
+# Sin estos ficheros no se publica nunca: el Downloader borra de la SD lo que
+# desaparece de la base de datos, y sin update.sh ya no se puede actualizar.
+REQUIRED = ('Scripts/update.sh', 'MiSTer', 'menu.rbf')
+RETRIES = 4
+
+
+class ConfigError(RuntimeError):
+    """Algo mal puesto en sources.ini, o un core sin .rbf: solo se avisa. Las
+    demás excepciones (red, git) son fallos y no se publica nada."""
+
+
 def log(msg):
     print(msg, file=sys.stderr, flush=True)
+
+
+def retry(func, what):
+    """Repite lo que falla por la red, esperando cada vez un poco más."""
+    for i in range(1, RETRIES + 1):
+        try:
+            return func()
+        except Exception as e:
+            if i == RETRIES:
+                raise
+            log(f'  {what}: {error_text(e)}; reintento {i}/{RETRIES - 1}')
+            time.sleep(5 * i)
+
+
+def error_text(e):
+    err = getattr(e, 'stderr', None)
+    return f'{e} {err.decode(errors="replace").strip()}' if err else str(e)
 
 
 def git(*args, cwd=None):
@@ -69,7 +97,7 @@ def clone(repo, branch, work):
         cmd = ['clone', '-q', '--depth', '1', '--filter=blob:none', '--no-checkout']
         if branch:
             cmd += ['-b', branch]
-        git(*cmd, f'https://github.com/{repo}.git', dest)
+        retry(lambda: git(*cmd, f'https://github.com/{repo}.git', dest), repo)
     return dest, git('rev-parse', 'HEAD', cwd=dest).decode().strip()
 
 
@@ -79,9 +107,9 @@ def copy_repo_files(repo, branch, lines, work, files, folders, extra_tags=()):
     dest_dir, sha = clone(repo, branch, work)
     for line in lines:
         if '->' not in line:
-            raise RuntimeError(f'"{line}": falta "origen -> destino"')
+            raise ConfigError(f'"{line}": falta "origen -> destino"')
         src, dst = (x.strip() for x in line.split('->', 1))
-        data = git('show', f'HEAD:{src}', cwd=dest_dir)
+        data = retry(lambda: git('show', f'HEAD:{src}', cwd=dest_dir), src)
         files[dst] = {'hash': hashlib.md5(data).hexdigest(), 'size': len(data),
                       'url': raw_url(repo, sha, src)}
         if dst.startswith('Scripts/'):
@@ -102,11 +130,11 @@ def latest_release(repo, branch, pattern, work):
     cands = [n for n in names
              if any(fnmatch.fnmatch(n.lower(), p) for p in pats) and DATE_RE.search(n)]
     if not cands:
-        raise RuntimeError(f'{repo}: no hay releases/{pattern}')
+        raise ConfigError(f'{repo}: no hay releases/{pattern}')
     # La fecha manda; a igualdad de fecha, el formato nuevo (_ch96 al final)
     best = max(cands, key=lambda n: (DATE_RE.search(n).group(1),
                                      bool(DATE_RE.search(n).group(2)), n))
-    data = git('show', f'HEAD:releases/{best}', cwd=dest)
+    data = retry(lambda: git('show', f'HEAD:releases/{best}', cwd=dest), best)
     return sha, f'releases/{best}', data, dest
 
 
@@ -185,10 +213,10 @@ def copy_mras(repo, sha, clone, patterns, folder, files, folders, name_tag=''):
     names = sorted(os.path.basename(n) for n in names if n)
     mras = [n for n in names if any(fnmatch.fnmatchcase(n, p) for p in patterns)]
     if not mras:
-        raise RuntimeError(f'{repo}: no hay releases/{" ".join(patterns)}')
+        raise ConfigError(f'{repo}: no hay releases/{" ".join(patterns)}')
     add_folders(folder, folders)
     for n in mras:
-        data = git('show', f'HEAD:releases/{n}', cwd=clone)
+        data = retry(lambda: git('show', f'HEAD:releases/{n}', cwd=clone), n)
         dest = f'{folder}/{n}'
         files[dest] = {'hash': hashlib.md5(data).hexdigest(), 'size': len(data),
                        'url': raw_url(repo, sha, f'releases/{n}')}
@@ -208,9 +236,11 @@ _official = None
 def official_db():
     global _official
     if _official is None:
-        with urllib.request.urlopen(OFFICIAL_DB_URL, timeout=60) as r:
-            z = zipfile.ZipFile(io.BytesIO(r.read()))
-        _official = json.loads(z.read(z.namelist()[0]))
+        def download():
+            with urllib.request.urlopen(OFFICIAL_DB_URL, timeout=60) as r:
+                z = zipfile.ZipFile(io.BytesIO(r.read()))
+            return json.loads(z.read(z.namelist()[0]))
+        _official = retry(download, 'base de datos oficial')
     return _official
 
 
@@ -233,7 +263,7 @@ def copy_official(patterns, files, folders):
     for pat in patterns:
         paths = sorted(p for p in official['files'] if fnmatch.fnmatchcase(p, pat))
         if not paths:
-            raise RuntimeError(f'{pat} no está en la base de datos oficial')
+            raise ConfigError(f'{pat} no está en la base de datos oficial')
         for path in paths:
             desc = official['files'][path]
             files[path] = {'hash': desc['hash'], 'size': desc['size'],
@@ -271,7 +301,11 @@ def build(db_url):
         cfg.read_file(f)
 
     files, folders = {}, {}
-    errors = []
+    errors, failures = [], []
+
+    def problem(section, e):
+        (errors if isinstance(e, ConfigError) else failures).append(
+            f'[{section}] {error_text(e)}')
 
     with tempfile.TemporaryDirectory() as work:
         for section in cfg.sections():
@@ -288,7 +322,7 @@ def build(db_url):
                 try:
                     copy_official(ini_list(s.get('files')), files, folders)
                 except Exception as e:
-                    errors.append(f'[{section}] {e}')
+                    problem(section, e)
                 continue
             repo = s.get('repo')
             if not repo:
@@ -299,14 +333,14 @@ def build(db_url):
                     copy_repo_files(repo, s.get('branch'), ini_list(s.get('ficheros')),
                                     work, files, folders, s.get('tags', '').split())
                 except Exception as e:
-                    errors.append(f'[{section}] {e}')
+                    problem(section, e)
                 if not s.get('pattern'):
                     continue  # solo ficheros, sin core
             pattern = s.get('pattern', default_pattern(section))
             try:
                 sha, path, data, clone = latest_release(repo, s.get('branch'), pattern, work)
-            except Exception as e:  # un core roto no tumba la base de datos
-                errors.append(f'[{section}] {e}')
+            except Exception as e:  # sin .rbf: aviso; fallo de red: no se publica
+                problem(section, e)
                 continue
 
             target = s.get('target')
@@ -341,13 +375,13 @@ def build(db_url):
                               s.get('mra_folder', '_Arcade').strip('/'), files, folders,
                               name_tag)
                 except Exception as e:
-                    errors.append(f'[{section}] {e}')
+                    problem(section, e)
 
             if s.get('oficial'):
                 try:
                     copy_official(ini_list(s.get('oficial')), files, folders)
                 except Exception as e:
-                    errors.append(f'[{section}] {e}')
+                    problem(section, e)
 
     system = load_json('system.json')
     if system and system.get('MiSTer'):
@@ -395,7 +429,7 @@ def build(db_url):
         db['linux'] = {k: linux[k] for k in ('hash', 'size', 'url', 'version')}
         log(f'  {"linux " + linux["version"]:45s} <- {linux["url"]}')
 
-    return db, errors
+    return db, errors, failures
 
 
 def read_previous(out):
@@ -412,9 +446,15 @@ def main():
     ap.add_argument('--db-url', default=DEFAULT_DB_URL)
     args = ap.parse_args()
 
-    db, errors = build(args.db_url)
+    db, errors, failures = build(args.db_url)
     for e in errors:
         log('AVISO: ' + e)
+    failures += [f'falta {f}' for f in REQUIRED if f not in db['files']]
+    if failures:
+        for e in failures:
+            log('ERROR: ' + e)
+        log('No se publica nada: se queda la base de datos anterior.')
+        return 1
 
     # Mismo contenido -> mismo fichero (sin commits vacíos cada vez que corre)
     prev = read_previous(args.out)

@@ -188,3 +188,8 @@ usb1 host con `disable-over-current`, puentes FPGA, `flags-sram` en OCRAM, i2c2 
   de la nuestra (30/12, 23:36 UTC) y el Downloader borró boot0-3.rom, MacPlus.nvr y MacIIci.nvr.
 - Ahora se toman de los repositorios de Maverick (son idénticos), y build_db.py conserva lo ya publicado
   aunque la oficial lo quite. Las boot*.rom de "ficheros" llevan "overwrite": false.
+- Cada sección falla por separado: se conserva lo publicado de ese core y los demás se actualizan (sustituye
+  a "si algo falla no se publica" del 28/12). Probado: ROM borrada, repositorio que no existe, repo sin
+  .rbf, base de datos oficial caída y GitHub caído del todo; no desaparece ningún fichero.
+- Quitadas las líneas "oficial" que no copiaban nada: [NeXT] (no está en la oficial) y [ao486-GUS]
+  (games/ao486/* -> games/AO486/*). Sin ellas no sale ningún aviso.

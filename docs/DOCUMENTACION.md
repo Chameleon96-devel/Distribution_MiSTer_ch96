@@ -262,13 +262,16 @@ oficial = games/AO486/*   ; opcional: ficheros de apoyo copiados de la distribuc
   Si MiSTer quita de su distribución un fichero que ya se había publicado aquí, se conserva la entrada
   anterior y sale un `AVISO:`; para que desaparezca de verdad hay que quitar la línea `oficial`. Lo
   mejor es pasarlo a `ficheros`, desde el repositorio del core.
-- Avisos: `build_db.py` acaba con una línea `AVISO:` por cada problema (core sin `.rbf`, ruta que no
-  está en la distribución oficial o clave mal escrita, como `official` por `oficial`). No detienen la
-  generación, así que conviene mirarlos en el log del workflow al añadir un core.
-- Errores: si falla una descarga (se reintenta 3 veces) o falta `update.sh`, `MiSTer` o `menu.rbf`, sale
-  `ERROR:`, el workflow acaba en rojo y **no se publica nada**: se queda la base de datos anterior. El
-  Downloader borra de la SD lo que desaparece de la base de datos, así que nunca hay que publicarla a
-  medias. Si un repositorio ya no existe, hay que quitar su sección de `sources.ini`.
+- **Si algo falla en un core** (falta un fichero o el `.rbf`, el repositorio no responde...), se conserva
+  lo que se publicó de él la última vez y los demás se actualizan. Las URL van fijadas a un commit, así
+  que siguen valiendo aunque el fichero se borre de la rama; solo dejan de valer si se borra el
+  repositorio entero. Lo mismo si no se puede descargar la base de datos oficial.
+- **Para quitar un core** hay que borrar su sección de `sources.ini`: el Downloader lo borrará de las SD.
+- Avisos: cada problema sale con `AVISO:` en el log y en la página de la ejecución del workflow (core que
+  se ha conservado y por qué, ruta que no está en la oficial, clave mal escrita...). Conviene mirarlos al
+  añadir un core.
+- Solo acaba con `ERROR:` y no publica nada si faltan `update.sh`, `MiSTer` o `menu.rbf`, o si hay avisos y
+  no se puede leer la base de datos anterior.
 - Las URL quedan fijadas al commit (`raw.githubusercontent.com/<repo>/<sha>/releases/...`).
 - **Arcades**: si la sección empieza por `Arcade-`, el `.rbf` va a `_Arcade/cores/` **sin el
   `Arcade-`** (`Galaga_20261120_ch96.rbf`: `<rbf>galaga</rbf>` en los `.mra` busca `galaga_*.rbf`, `mra_loader.cpp`), y

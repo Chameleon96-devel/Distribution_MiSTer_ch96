@@ -259,6 +259,9 @@ oficial = games/AO486/*   ; opcional: ficheros de apoyo copiados de la distribuc
   no siempre es el de la sección: `games/ATARI800/*` para Atari800, `games/Spectrum/*` para ZX-Spectrum.
   Se conserva la marca `overwrite: false` de la oficial: si ya hay una ROM distinta en la SD (la de
   cada uno), el Downloader no la pisa y la lista en «Following new versions were not installed».
+  Si MiSTer quita de su distribución un fichero que ya se había publicado aquí, se conserva la entrada
+  anterior y sale un `AVISO:`; para que desaparezca de verdad hay que quitar la línea `oficial`. Lo
+  mejor es pasarlo a `ficheros`, desde el repositorio del core.
 - Avisos: `build_db.py` acaba con una línea `AVISO:` por cada problema (core sin `.rbf`, ruta que no
   está en la distribución oficial o clave mal escrita, como `official` por `oficial`). No detienen la
   generación, así que conviene mirarlos en el log del workflow al añadir un core.
@@ -366,7 +369,7 @@ Cores actuales:
 | X16 | `Maverick-Shark/X16_Mister`, rama `ch96`; la ROM la pone cada uno (`games/X16/boot1.rom`) |
 | Apple-II | `Maverick-Shark/Apple-II_MiSTer`, rama `ch96`; ROMs integradas |
 | Apple-Lisa | `Maverick-Shark/Apple-Lisa_MiSTer`, rama `ch96`; ROMs integradas |
-| MacPlus | `Maverick-Shark/MacPlus_MiSTer`, rama `ch96`; ROMs de la oficial en `games/MACPLUS/` |
+| MacPlus | `Maverick-Shark/MacPlus_MiSTer`, rama `ch96`; ROMs de su repositorio en `games/MACPLUS/` |
 | MacSE30 | `Maverick-Shark/MacSE30_MiSTer`, rama `ch96`; las ROMs las pone cada uno (`games/MACSE30/boot0.rom`, `boot1.rom` y `boot2.rom`) |
 | MacLC | `Maverick-Shark/MacLC_MiSTer`, rama `ch96`; la ROM la pone cada uno (`games/MacLC/boot0.rom`) |
 | MacIIci | `Maverick-Shark/MacIIci_MiSTer`, rama `ch96`; las ROMs las pone cada uno (`games/MACIICI/boot0.rom` y `boot2.rom`) |

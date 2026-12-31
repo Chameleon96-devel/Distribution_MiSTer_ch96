@@ -182,3 +182,9 @@ usb1 host con `disable-over-current`, puentes FPGA, `flags-sram` en OCRAM, i2c2 
 - build_db.py reintenta las descargas y, si algo falla o falta update.sh, MiSTer o menu.rbf, no publica.
 - Quien se haya quedado sin update.sh: copiarlo a mano a Scripts/ y ejecutarlo; repone los demás.
 - [NeXT] de Maverick (pull #4) en _Unstable; "oficial = games/NeXT/*" no existe en la oficial (solo avisa).
+
+## Ficheros de MacPlus y MacIIci borrados de las SD (31/12/2026)
+- MiSTer quitó MacPlus, MacIIci y MacIIcx de su distribución; con "oficial = games/MACPLUS/*" desaparecieron
+  de la nuestra (30/12, 23:36 UTC) y el Downloader borró boot0-3.rom, MacPlus.nvr y MacIIci.nvr.
+- Ahora se toman de los repositorios de Maverick (son idénticos), y build_db.py conserva lo ya publicado
+  aunque la oficial lo quite. Las boot*.rom de "ficheros" llevan "overwrite": false.

@@ -112,6 +112,9 @@ def copy_repo_files(repo, branch, lines, work, files, folders, extra_tags=()):
         data = retry(lambda: git('show', f'HEAD:{src}', cwd=dest_dir), src)
         files[dst] = {'hash': hashlib.md5(data).hexdigest(), 'size': len(data),
                       'url': raw_url(repo, sha, src)}
+        # ROM de arranque: si cada uno tiene la suya, no se pisa.
+        if re.match(r'games/.*/boot\d*\.rom$', dst, re.IGNORECASE):
+            files[dst]['overwrite'] = False
         if dst.startswith('Scripts/'):
             add_tags(files[dst], ['scripts', tag_name(os.path.basename(dst).rsplit('.', 1)[0])])
         add_tags(files[dst], extra_tags)
@@ -252,17 +255,47 @@ def official_tags(path, kind='files'):
     return [names.get(t, t) if isinstance(t, int) else t for t in desc.get('tags', [])]
 
 
-def copy_official(patterns, files, folders):
+def previous_tags(prev, desc):
+    """Etiquetas (por nombre) de una entrada de la base de datos anterior. De
+    los alias ("computer" = "computercores") se queda solo el de la oficial."""
+    current = official_db().get('tag_dictionary', {})
+    names = {v: k for k, v in current.items()}
+    tags = []
+    for name, num in prev.get('tag_dictionary', {}).items():
+        if num in desc.get('tags', []):
+            name = names[current[name]] if name in current else name
+            if name not in tags:
+                tags.append(name)
+    return tags
+
+
+def copy_official(patterns, files, folders, prev=None):
     """Copia entradas tal cual de la base de datos oficial de MiSTer: scripts
     que no dependen de la placa (wifi.sh, samba_on.sh...) y ficheros de apoyo
     de los cores (games/AO486/boot0.rom...). Admite comodines. La URL queda
     fijada al commit de Distribution_MiSTer que anuncia la base de datos
-    oficial."""
+    oficial.
+
+    Si la oficial quita un fichero que ya se había publicado, se conserva la
+    entrada anterior (su URL sigue valiendo): si no, el Downloader lo borraría
+    de las SD. Devuelve los que se conservan así."""
     official = official_db()
+    prev = prev or {}
+    kept = []
     base = official.get('base_files_url', '')
     for pat in patterns:
         paths = sorted(p for p in official['files'] if fnmatch.fnmatchcase(p, pat))
-        if not paths:
+        old = sorted(p for p, d in prev.get('files', {}).items()
+                     if fnmatch.fnmatchcase(p, pat) and p not in official['files']
+                     and '/MiSTer-devel/Distribution_MiSTer/' in d.get('url', ''))
+        for path in old:
+            desc = prev['files'][path]
+            files[path] = {k: v for k, v in desc.items() if k != 'tags'}
+            add_tags(files[path], previous_tags(prev, desc))
+            add_folders(path.rsplit('/', 1)[0], folders)
+            log(f'  {path:45s} <- base de datos anterior')
+        kept += old
+        if not paths and not old:
             raise ConfigError(f'{pat} no está en la base de datos oficial')
         for path in paths:
             desc = official['files'][path]
@@ -278,6 +311,7 @@ def copy_official(patterns, files, folders):
                 sub = '/'.join(parts[:i])
                 add_folders(sub, folders, official_tags(sub, 'folders'))
             log(f'  {path:45s} <- MiSTer-devel/Distribution_MiSTer')
+    return kept
 
 
 def load_json(name):
@@ -294,7 +328,7 @@ SECTION_KEYS = ('repo', 'branch', 'pattern', 'folder', 'oficial', 'ficheros',
 OFFICIAL_KEYS = ('files',)
 
 
-def build(db_url):
+def build(db_url, prev=None):
     cfg = configparser.ConfigParser(inline_comment_prefixes=(';', '#'))
     cfg.optionxform = str
     with open(os.path.join(ROOT, 'sources.ini')) as f:
@@ -306,6 +340,14 @@ def build(db_url):
     def problem(section, e):
         (errors if isinstance(e, ConfigError) else failures).append(
             f'[{section}] {error_text(e)}')
+
+    def official_files(section, patterns):
+        try:
+            for path in copy_official(patterns, files, folders, prev):
+                errors.append(f'[{section}] {path} ya no está en la oficial; '
+                              'se conserva la entrada anterior')
+        except Exception as e:
+            problem(section, e)
 
     with tempfile.TemporaryDirectory() as work:
         for section in cfg.sections():
@@ -319,10 +361,7 @@ def build(db_url):
                     errors.append(f'[{section}] clave desconocida "{key}"'
                                   + (f' (¿"{near[0]}"?)' if near else '') + ': se ignora')
             if section == OFFICIAL_SECTION:
-                try:
-                    copy_official(ini_list(s.get('files')), files, folders)
-                except Exception as e:
-                    problem(section, e)
+                official_files(section, ini_list(s.get('files')))
                 continue
             repo = s.get('repo')
             if not repo:
@@ -378,10 +417,7 @@ def build(db_url):
                     problem(section, e)
 
             if s.get('oficial'):
-                try:
-                    copy_official(ini_list(s.get('oficial')), files, folders)
-                except Exception as e:
-                    problem(section, e)
+                official_files(section, ini_list(s.get('oficial')))
 
     system = load_json('system.json')
     if system and system.get('MiSTer'):
@@ -446,7 +482,8 @@ def main():
     ap.add_argument('--db-url', default=DEFAULT_DB_URL)
     args = ap.parse_args()
 
-    db, errors, failures = build(args.db_url)
+    prev = read_previous(args.out)
+    db, errors, failures = build(args.db_url, prev)
     for e in errors:
         log('AVISO: ' + e)
     failures += [f'falta {f}' for f in REQUIRED if f not in db['files']]
@@ -457,7 +494,6 @@ def main():
         return 1
 
     # Mismo contenido -> mismo fichero (sin commits vacíos cada vez que corre)
-    prev = read_previous(args.out)
     if prev is not None:
         prev_ts = prev.get('timestamp', 0)
         prev['timestamp'] = 0
